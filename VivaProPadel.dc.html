@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{font-family:'Archivo',system-ui,sans-serif;background:#f5f4ee;color:#13251e;-webkit-font-smoothing:antialiased;}
+  ::selection{background:#ff6a2b;color:#fff;}
+  @keyframes vpp-pulse{0%{box-shadow:0 0 0 0 rgba(58,193,122,.55);}70%{box-shadow:0 0 0 9px rgba(58,193,122,0);}100%{box-shadow:0 0 0 0 rgba(58,193,122,0);}}
+  @keyframes vpp-rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes vpp-pop{0%{transform:scale(.85);opacity:0;}60%{transform:scale(1.05);}100%{transform:scale(1);opacity:1;}}
+  input::placeholder{color:#9aa39d;}
+  input:focus,textarea:focus{outline:none;}
+</style>
+</helmet>
+
+<div style="font-family:'Archivo',sans-serif;color:#13251e;overflow-x:hidden;">
+
+<!-- ============ STICKY NAV ============ -->
+<header style="position:sticky;top:0;z-index:60;background:rgba(245,244,238,.86);backdrop-filter:blur(14px);border-bottom:1px solid #e6e5dd;">
+  <nav style="max-width:1240px;margin:0 auto;padding:14px clamp(16px,4vw,40px);display:flex;align-items:center;justify-content:space-between;gap:16px;">
+    <a href="#top" onClick="{{ onHome }}" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#103e31;">
+      <span style="width:34px;height:34px;border-radius:10px;background:#103e31;display:grid;place-items:center;color:#fff;font-weight:800;font-stretch:125%;font-size:17px;">V</span>
+      <span style="font-weight:800;font-stretch:125%;font-size:18px;letter-spacing:.04em;color:#103e31;">VIVA<span style="color:#ff6a2b;">PRO</span>PADEL</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:clamp(14px,2vw,30px);">
+      <button onClick="{{ onBookNow }}" style="border:none;cursor:pointer;background:#ff6a2b;color:#fff;font-family:inherit;font-weight:700;font-size:15px;padding:11px 22px;border-radius:999px;box-shadow:0 6px 16px rgba(255,106,43,.32);white-space:nowrap;">Book Now</button>
+      <button onClick="{{ onToggleNav }}" aria-label="Open menu" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:46px;height:46px;border-radius:13px;border:1px solid #d7dcd6;background:#fff;cursor:pointer;flex-shrink:0;">
+        <span style="display:block;width:20px;height:2.5px;border-radius:2px;background:#103e31;"></span>
+        <span style="display:block;width:20px;height:2.5px;border-radius:2px;background:#103e31;"></span>
+        <span style="display:block;width:20px;height:2.5px;border-radius:2px;background:#103e31;"></span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- ============ MENU DRAWER ============ -->
+<div onClick="{{ onCloseNav }}" style="{{ navOverlayStyle }}"></div>
+<aside style="{{ navDrawerStyle }}">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;">
+    <span style="font-weight:800;font-stretch:125%;font-size:18px;letter-spacing:.05em;color:#fff;">MENU</span>
+    <button onClick="{{ onCloseNav }}" aria-label="Close menu" style="width:40px;height:40px;border-radius:11px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:24px;cursor:pointer;line-height:1;font-family:inherit;">×</button>
+  </div>
+  <nav style="display:flex;flex-direction:column;">
+    <sc-for list="{{ navLinks }}" as="n" hint-placeholder-count="6">
+      <button onClick="{{ n.onClick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer;font-family:inherit;color:#fff;font-weight:600;font-size:18px;padding:16px 2px;text-align:left;">
+        <span>{{ n.label }}</span>
+        <span style="color:#ff8a55;">→</span>
+      </button>
+    </sc-for>
+  </nav>
+  <button onClick="{{ onBookNow }}" style="margin-top:28px;width:100%;border:none;cursor:pointer;font-family:inherit;background:#ff6a2b;color:#fff;font-weight:700;font-size:17px;padding:16px;border-radius:14px;box-shadow:0 12px 26px -10px rgba(255,106,43,.6);">Book a Court</button>
+  <div style="margin-top:auto;padding-top:28px;color:#9fb6a9;font-size:14px;line-height:1.7;">
+    <div style="font-weight:700;color:#fff;margin-bottom:6px;letter-spacing:.04em;">BOOKINGS</div>
+    <div>0302-4183333</div>
+    <div>0333-1114156</div>
+  </div>
+</aside>
+
+<a id="top"></a>
+
+<!-- ============ HERO ============ -->
+<section style="position:relative;background:linear-gradient(160deg,#0c3327 0%,#103e31 55%,#0a2a21 100%);color:#fff;overflow:hidden;">
+  <div style="position:absolute;inset:0;opacity:.5;background:radial-gradient(900px 500px at 78% -10%,rgba(255,106,43,.28),transparent 60%),radial-gradient(700px 600px at 0% 110%,rgba(58,193,122,.22),transparent 55%);"></div>
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(180deg,transparent,#000 40%,#000 70%,transparent);"></div>
+  <div style="position:relative;max-width:1240px;margin:0 auto;padding:clamp(40px,7vw,84px) clamp(16px,4vw,40px) clamp(56px,8vw,96px);">
+    <div style="display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid rgba(255,255,255,.22);border-radius:999px;font-size:13px;font-weight:500;letter-spacing:.02em;margin-bottom:clamp(20px,3vw,30px);">
+      <span style="width:9px;height:9px;border-radius:50%;background:#3ac17a;animation:vpp-pulse 2s infinite;"></span>
+      <span><b style="font-weight:700;">{{ availableNow }} courts</b> available right now</span>
+    </div>
+    <h1 style="font-stretch:125%;font-weight:800;line-height:.96;letter-spacing:-.01em;font-size:clamp(46px,11vw,108px);margin-bottom:clamp(18px,2.6vw,26px);text-transform:uppercase;">Book.<br>Play.<br><span style="color:#ff6a2b;">Compete.</span></h1>
+    <p style="font-size:clamp(17px,2.4vw,22px);color:#cfe0d6;max-width:540px;line-height:1.5;margin-bottom:clamp(28px,4vw,40px);">Premium outdoor padel courts under floodlights. Reserve by the hour, train with pros, and play in our weekend leagues — all from your phone.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:clamp(36px,5vw,52px);">
+      <button onClick="{{ onBookNow }}" style="border:none;cursor:pointer;font-family:inherit;background:#ff6a2b;color:#fff;font-weight:700;font-size:17px;padding:16px 30px;border-radius:999px;box-shadow:0 12px 28px rgba(255,106,43,.36);">Book a Court</button>
+      <button onClick="{{ onTournaments }}" style="cursor:pointer;font-family:inherit;background:rgba(255,255,255,.08);color:#fff;font-weight:600;font-size:17px;padding:16px 30px;border-radius:999px;border:1px solid rgba(255,255,255,.28);">Join a Tournament</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:clamp(22px,5vw,56px);">
+      <div><div style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4vw,40px);">3</div><div style="color:#9fb6a9;font-size:13px;font-weight:500;letter-spacing:.03em;">PRO COURTS</div></div>
+      <div><div style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4vw,40px);">4,800+</div><div style="color:#9fb6a9;font-size:13px;font-weight:500;letter-spacing:.03em;">ACTIVE MEMBERS</div></div>
+      <div><div style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4vw,40px);">4.9<span style="color:#ff6a2b;">★</span></div><div style="color:#9fb6a9;font-size:13px;font-weight:500;letter-spacing:.03em;">2,100 REVIEWS</div></div>
+      <div><div style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4vw,40px);">8 yrs</div><div style="color:#9fb6a9;font-size:13px;font-weight:500;letter-spacing:.03em;">RUNNING</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOKING PANEL — CENTERPIECE ============ -->
+<section id="booking" style="background:#f5f4ee;padding:clamp(40px,6vw,80px) clamp(14px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:clamp(20px,3vw,30px);">
+      <div>
+        <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:8px;">RESERVE IN SECONDS</div>
+        <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(30px,5vw,52px);line-height:1;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;">Book your court</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;color:#3a4a42;font-size:14px;font-weight:500;background:#fff;border:1px solid #e6e5dd;padding:9px 14px;border-radius:999px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#3ac17a;"></span>Open today 07:00 – 23:00
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:clamp(16px,2.2vw,26px);align-items:flex-start;">
+      <!-- LEFT: selectors -->
+      <div style="flex:2 1 460px;min-width:300px;background:#fff;border:1px solid #e6e5dd;border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 48px -28px rgba(16,62,49,.4);">
+
+        <!-- step: court -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:#103e31;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;">1</span>
+          <span style="font-weight:700;font-size:16px;color:#103e31;">Choose a court</span>
+        </div>
+        <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:26px;-webkit-overflow-scrolling:touch;">
+          <sc-for list="{{ courts }}" as="court" hint-placeholder-count="5">
+            <button onClick="{{ court.onClick }}" style="{{ court.chipStyle }}">
+              <span style="{{ court.dotStyle }}"></span>
+              <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;">
+                <span style="font-weight:700;font-size:15px;white-space:nowrap;">{{ court.name }}</span>
+                <span style="font-size:12px;color:#6a7a72;white-space:nowrap;">{{ court.sub }}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <!-- step: date -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:#103e31;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;">2</span>
+          <span style="font-weight:700;font-size:16px;color:#103e31;">Pick a date</span>
+        </div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:26px;-webkit-overflow-scrolling:touch;">
+          <sc-for list="{{ dates }}" as="d" hint-placeholder-count="7">
+            <button onClick="{{ d.onClick }}" style="{{ d.style }}">
+              <span style="font-size:12px;font-weight:600;letter-spacing:.03em;opacity:.7;">{{ d.dow }}</span>
+              <span style="font-stretch:110%;font-weight:800;font-size:20px;line-height:1.1;">{{ d.day }}</span>
+              <span style="font-size:11px;opacity:.7;">{{ d.mon }}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <!-- step: time -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="width:24px;height:24px;border-radius:50%;background:#103e31;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;">3</span>
+            <span style="font-weight:700;font-size:16px;color:#103e31;">Select a time</span>
+          </div>
+          <div style="display:flex;gap:14px;font-size:12px;color:#6a7a72;font-weight:500;">
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#fff;border:1.5px solid #cdd6cf;"></span>Available</span>
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#ff6a2b;"></span>Selected</span>
+            <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:#eceae3;"></span>Booked</span>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px;margin-bottom:26px;">
+          <sc-for list="{{ slots }}" as="s" hint-placeholder-count="16">
+            <button onClick="{{ s.onClick }}" disabled="{{ s.booked }}" style="{{ s.style }}">
+              <span style="font-weight:700;font-size:15px;">{{ s.label }}</span>
+              <span style="{{ s.tagStyle }}">{{ s.tag }}</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <!-- step: duration -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:#103e31;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;">4</span>
+          <span style="font-weight:700;font-size:16px;color:#103e31;">Duration</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <sc-for list="{{ durations }}" as="dur" hint-placeholder-count="3">
+            <button onClick="{{ dur.onClick }}" style="{{ dur.style }}">{{ dur.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- RIGHT: live price summary -->
+      <aside style="flex:1 1 280px;min-width:260px;position:sticky;top:84px;background:#103e31;color:#fff;border-radius:24px;padding:clamp(20px,3vw,28px);box-shadow:0 22px 50px -24px rgba(16,62,49,.7);">
+        <div style="font-weight:700;font-size:15px;letter-spacing:.04em;color:#9fb6a9;margin-bottom:18px;">YOUR BOOKING</div>
+        <div style="display:flex;flex-direction:column;gap:13px;font-size:15px;">
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Court</span><span style="font-weight:600;text-align:right;">{{ sumCourt }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Date</span><span style="font-weight:600;text-align:right;">{{ sumDate }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Time</span><span style="font-weight:600;text-align:right;">{{ sumTime }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Duration</span><span style="font-weight:600;text-align:right;">{{ sumDur }}</span></div>
+        </div>
+        <div style="height:1px;background:rgba(255,255,255,.14);margin:18px 0;"></div>
+        <div style="display:flex;flex-direction:column;gap:11px;font-size:14px;">
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">{{ rateType }} rate</span><span style="font-weight:600;">{{ hourlyRate }}/hr</span></div>
+          <sc-if value="{{ isPremium }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Premium court</span><span style="font-weight:600;">+PKR 500/hr</span></div>
+          </sc-if>
+        </div>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:20px 0 18px;">
+          <span style="font-size:15px;color:#9fb6a9;">Total</span>
+          <span style="font-stretch:115%;font-weight:800;font-size:clamp(24px,5vw,34px);line-height:1;color:#fff;">{{ totalLabel }}</span>
+        </div>
+        <button onClick="{{ onConfirm }}" disabled="{{ confirmDisabled }}" style="{{ confirmStyle }}">{{ confirmText }}</button>
+        <div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-top:14px;color:#9fb6a9;font-size:12.5px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          Free cancellation up to 12h before
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT / OUR COURTS ============ -->
+<section id="courts" style="background:#fff;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(28px,4vw,56px);align-items:center;">
+      <div>
+        <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">OUR VENUE</div>
+        <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1.02;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;margin-bottom:18px;">A club built for serious play</h2>
+        <p style="font-size:17px;line-height:1.6;color:#46554d;margin-bottom:22px;">Three championship-grade outdoor courts under pro floodlights — panoramic glass courts built to tournament spec. Whether you're rallying for fun or training for the circuit, every surface plays like match day.</p>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;">
+          <sc-for list="{{ facilities }}" as="f" hint-placeholder-count="6">
+            <div style="display:flex;align-items:center;gap:11px;background:#f5f4ee;border:1px solid #ebeae2;border-radius:14px;padding:14px 15px;">
+              <span style="width:38px;height:38px;border-radius:10px;background:#103e31;color:#fff;display:grid;place-items:center;flex-shrink:0;font-size:17px;">{{ f.icon }}</span>
+              <div style="line-height:1.25;"><div style="font-weight:700;font-size:15px;color:#103e31;">{{ f.title }}</div><div style="font-size:13px;color:#6a7a72;">{{ f.sub }}</div></div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;">
+        <div style="grid-row:span 2;aspect-ratio:3/4.4;border-radius:20px;background:repeating-linear-gradient(135deg,#dfe6e0,#dfe6e0 12px,#e8ede8 12px,#e8ede8 24px);display:grid;place-items:center;color:#7d8b82;font-family:monospace;font-size:12px;text-align:center;padding:10px;">outdoor glass<br>court — wide</div>
+        <div style="aspect-ratio:1/1;border-radius:20px;background:repeating-linear-gradient(135deg,#dfe6e0,#dfe6e0 12px,#e8ede8 12px,#e8ede8 24px);display:grid;place-items:center;color:#7d8b82;font-family:monospace;font-size:12px;text-align:center;padding:10px;">outdoor court<br>at dusk</div>
+        <div style="aspect-ratio:1/1;border-radius:20px;background:repeating-linear-gradient(135deg,#dfe6e0,#dfe6e0 12px,#e8ede8 12px,#e8ede8 24px);display:grid;place-items:center;color:#7d8b82;font-family:monospace;font-size:12px;text-align:center;padding:10px;">players<br>mid-rally</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing" style="background:#f5f4ee;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:clamp(28px,4vw,44px);">
+      <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">COURT RATES</div>
+      <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;">Simple, fair pricing</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;">
+      <sc-for list="{{ priceCards }}" as="p" hint-placeholder-count="3">
+        <div style="{{ p.cardStyle }}">
+          <sc-if value="{{ p.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:18px;right:18px;background:#ff6a2b;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;padding:5px 10px;border-radius:999px;">{{ p.badge }}</span></sc-if>
+          <div style="{{ p.labelStyle }}">{{ p.window }}</div>
+          <div style="{{ p.titleStyle }}">{{ p.title }}</div>
+          <div style="display:flex;align-items:baseline;gap:4px;margin:14px 0 6px;"><span style="font-stretch:115%;font-weight:800;font-size:clamp(28px,4.5vw,38px);line-height:1;">{{ p.price }}</span><span style="font-size:15px;opacity:.7;">/hr</span></div>
+          <div style="font-size:14px;opacity:.7;margin-bottom:20px;">{{ p.note }}</div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:14.5px;">
+            <sc-for list="{{ p.perks }}" as="perk" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:9px;"><span style="color:#ff6a2b;font-weight:800;">✓</span>{{ perk }}</div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COACHING & EQUIPMENT ============ -->
+<section style="background:#fff;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
+      <div style="background:linear-gradient(160deg,#103e31,#0a2a21);color:#fff;border-radius:24px;padding:clamp(24px,3vw,34px);">
+        <div style="color:#ff6a2b;font-weight:700;font-size:13px;letter-spacing:.1em;margin-bottom:12px;">COACHING</div>
+        <h3 style="font-stretch:120%;font-weight:800;font-size:clamp(24px,3vw,32px);line-height:1.05;margin-bottom:14px;text-transform:uppercase;">Train with pros</h3>
+        <p style="color:#cfe0d6;font-size:15.5px;line-height:1.55;margin-bottom:20px;">Private lessons and small-group clinics for every level — from your first rally to match tactics with certified coaches.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:13px 15px;"><span style="font-weight:600;">Private 1:1 lesson</span><span style="font-weight:700;color:#ff8a55;">PKR 4,000/hr</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:13px 15px;"><span style="font-weight:600;">Group clinic (max 4)</span><span style="font-weight:700;color:#ff8a55;">PKR 1,800/pp</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border-radius:12px;padding:13px 15px;"><span style="font-weight:600;">Junior academy</span><span style="font-weight:700;color:#ff8a55;">PKR 1,500/pp</span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div style="background:#f5f4ee;border:1px solid #ebeae2;border-radius:24px;padding:clamp(24px,3vw,34px);">
+          <div style="color:#ff6a2b;font-weight:700;font-size:13px;letter-spacing:.1em;margin-bottom:12px;">EQUIPMENT RENTAL</div>
+          <h3 style="font-stretch:120%;font-weight:800;font-size:clamp(22px,3vw,28px);color:#103e31;margin-bottom:14px;text-transform:uppercase;">Show up empty-handed</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <span style="background:#fff;border:1px solid #e6e5dd;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;color:#103e31;">🎾 Pro rackets — PKR 600</span>
+            <span style="background:#fff;border:1px solid #e6e5dd;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;color:#103e31;">Ball tube — PKR 400</span>
+            <span style="background:#fff;border:1px solid #e6e5dd;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;color:#103e31;">Grip + wristband — PKR 300</span>
+          </div>
+        </div>
+        <div style="background:#f5f4ee;border:1px solid #ebeae2;border-radius:24px;padding:clamp(24px,3vw,34px);">
+          <div style="color:#ff6a2b;font-weight:700;font-size:13px;letter-spacing:.1em;margin-bottom:14px;">PLAYER LEVELS</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="background:#dff3e6;color:#16683f;font-weight:700;font-size:13px;padding:7px 13px;border-radius:8px;">Beginner</span>
+            <span style="color:#cdd6cf;">→</span>
+            <span style="background:#d7ecf7;color:#1f5f86;font-weight:700;font-size:13px;padding:7px 13px;border-radius:8px;">Improver</span>
+            <span style="color:#cdd6cf;">→</span>
+            <span style="background:#efe4f7;color:#6b3f9e;font-weight:700;font-size:13px;padding:7px 13px;border-radius:8px;">Advanced</span>
+            <span style="color:#cdd6cf;">→</span>
+            <span style="background:#ffe5d6;color:#b8501f;font-weight:700;font-size:13px;padding:7px 13px;border-radius:8px;">Pro</span>
+          </div>
+          <p style="font-size:14px;color:#6a7a72;margin-top:14px;line-height:1.5;">Get a skill rating after your first session and match with players at your level.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOURNAMENTS ============ -->
+<section id="tournaments" style="background:#0a2a21;color:#fff;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:clamp(26px,4vw,40px);">
+      <div>
+        <div style="color:#ff8a55;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">THE CIRCUIT</div>
+        <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;">Upcoming tournaments</h2>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:clamp(26px,4vw,40px);">
+      <sc-for list="{{ tournaments }}" as="t" hint-placeholder-count="3">
+        <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:24px;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <span style="{{ t.levelStyle }}">{{ t.level }}</span>
+            <span style="font-size:13px;color:#9fb6a9;font-weight:600;">{{ t.date }}</span>
+          </div>
+          <h3 style="font-stretch:115%;font-weight:800;font-size:22px;line-height:1.1;margin-bottom:8px;">{{ t.name }}</h3>
+          <p style="font-size:14px;color:#9fb6a9;line-height:1.5;margin-bottom:18px;">{{ t.desc }}</p>
+          <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div><div style="font-size:12px;color:#9fb6a9;">Entry</div><div style="font-stretch:115%;font-weight:800;font-size:22px;">{{ t.fee }}</div></div>
+            <button onClick="{{ onBookNow }}" style="border:none;cursor:pointer;font-family:inherit;background:#ff6a2b;color:#fff;font-weight:700;font-size:14px;padding:11px 20px;border-radius:999px;">Register</button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <!-- leaderboard strip -->
+    <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px clamp(18px,3vw,28px);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><span style="font-size:18px;">🏆</span><span style="font-weight:700;font-size:15px;letter-spacing:.04em;color:#9fb6a9;">SEASON LEADERBOARD</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+        <sc-for list="{{ leaders }}" as="l" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:13px;">
+            <span style="{{ l.rankStyle }}">{{ l.rank }}</span>
+            <div style="line-height:1.2;"><div style="font-weight:700;font-size:15px;">{{ l.name }}</div><div style="font-size:12.5px;color:#9fb6a9;">{{ l.pts }} pts</div></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MEMBERSHIP ============ -->
+<section id="membership" style="background:#fff;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:clamp(28px,4vw,44px);">
+      <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">MEMBERSHIP</div>
+      <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;">Play more, pay less</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;">
+      <sc-for list="{{ plans }}" as="pl" hint-placeholder-count="3">
+        <div style="{{ pl.cardStyle }}">
+          <sc-if value="{{ pl.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#ff6a2b;color:#fff;font-size:12px;font-weight:700;letter-spacing:.05em;padding:6px 16px;border-radius:999px;white-space:nowrap;">{{ pl.badge }}</span></sc-if>
+          <div style="{{ pl.nameStyle }}">{{ pl.name }}</div>
+          <div style="display:flex;align-items:baseline;gap:5px;margin:12px 0 4px;"><span style="font-stretch:115%;font-weight:800;font-size:clamp(26px,4.5vw,38px);line-height:1;">{{ pl.price }}</span><span style="font-size:15px;opacity:.65;">/mo</span></div>
+          <div style="font-size:13.5px;opacity:.65;margin-bottom:22px;">{{ pl.tagline }}</div>
+          <div style="display:flex;flex-direction:column;gap:11px;font-size:14.5px;margin-bottom:24px;">
+            <sc-for list="{{ pl.perks }}" as="perk" hint-placeholder-count="4">
+              <div style="display:flex;align-items:flex-start;gap:9px;"><span style="color:#ff6a2b;font-weight:800;margin-top:1px;">✓</span><span>{{ perk }}</span></div>
+            </sc-for>
+          </div>
+          <button onClick="{{ onBookNow }}" style="{{ pl.btnStyle }}">{{ pl.cta }}</button>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery" style="background:#f5f4ee;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:clamp(24px,3vw,36px);">
+      <div>
+        <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">GALLERY</div>
+        <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;">Inside the club</h2>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;grid-auto-flow:dense;">
+      <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="6">
+        <div style="{{ g.style }}">{{ g.label }}</div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+<section style="background:#fff;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:clamp(28px,4vw,44px);">
+      <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">PLAYER REVIEWS</div>
+      <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;">Loved by the community</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;">
+      <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="3">
+        <div style="background:#f5f4ee;border:1px solid #ebeae2;border-radius:20px;padding:26px;">
+          <div style="color:#ff6a2b;font-size:16px;letter-spacing:2px;margin-bottom:14px;">★★★★★</div>
+          <p style="font-size:16px;line-height:1.55;color:#2c3a33;margin-bottom:20px;">"{{ r.quote }}"</p>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="width:42px;height:42px;border-radius:50%;background:#103e31;color:#fff;font-weight:700;display:grid;place-items:center;">{{ r.initials }}</span>
+            <div style="line-height:1.25;"><div style="font-weight:700;font-size:14.5px;color:#103e31;">{{ r.name }}</div><div style="font-size:13px;color:#6a7a72;">{{ r.role }}</div></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section style="background:#f5f4ee;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:820px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:clamp(28px,4vw,40px);">
+      <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">GOOD TO KNOW</div>
+      <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;">FAQ</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="5">
+        <div style="background:#fff;border:1px solid #e6e5dd;border-radius:16px;overflow:hidden;">
+          <button onClick="{{ q.onClick }}" style="width:100%;cursor:pointer;font-family:inherit;background:none;border:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;text-align:left;">
+            <span style="font-weight:700;font-size:16px;color:#103e31;">{{ q.q }}</span>
+            <span style="{{ q.iconStyle }}">+</span>
+          </button>
+          <div style="{{ q.bodyStyle }}"><div style="padding:0 20px 18px;font-size:15px;line-height:1.6;color:#52615a;">{{ q.a }}</div></div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEWSLETTER / WHATSAPP ============ -->
+<section style="background:#103e31;color:#fff;padding:clamp(44px,6vw,76px) clamp(16px,4vw,40px);">
+  <div style="max-width:760px;margin:0 auto;text-align:center;">
+    <h2 style="font-stretch:120%;font-weight:800;font-size:clamp(26px,4vw,40px);line-height:1.05;margin-bottom:14px;text-transform:uppercase;">Never miss a match</h2>
+    <p style="color:#cfe0d6;font-size:16.5px;line-height:1.55;margin-bottom:28px;">Get court drops, tournament invites and member offers. Join by email or WhatsApp.</p>
+    <sc-if value="{{ subscribed }}" hint-placeholder-val="{{ false }}">
+      <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(58,193,122,.16);border:1px solid rgba(58,193,122,.4);color:#a8e9c4;font-weight:600;padding:15px 26px;border-radius:999px;font-size:16px;animation:vpp-pop .4s;">✓ You're on the list — see you on court!</div>
+    </sc-if>
+    <sc-if value="{{ notSubscribed }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:520px;margin:0 auto;">
+        <input value="{{ email }}" onInput="{{ onEmail }}" placeholder="you@email.com" style="flex:1 1 240px;min-width:0;font-family:inherit;font-size:16px;padding:15px 20px;border-radius:999px;border:none;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);" />
+        <button onClick="{{ onSubscribe }}" style="border:none;cursor:pointer;font-family:inherit;background:#ff6a2b;color:#fff;font-weight:700;font-size:16px;padding:15px 28px;border-radius:999px;white-space:nowrap;">Sign me up</button>
+      </div>
+    </sc-if>
+  </div>
+</section>
+
+<!-- ============ CONTACT & LOCATION ============ -->
+<section id="contact" style="background:#fff;padding:clamp(50px,7vw,96px) clamp(16px,4vw,40px);">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:clamp(24px,4vw,40px);">
+      <div>
+        <div style="color:#ff6a2b;font-weight:700;font-size:14px;letter-spacing:.12em;margin-bottom:10px;">VISIT US</div>
+        <h2 style="font-stretch:125%;font-weight:800;font-size:clamp(28px,4.5vw,46px);line-height:1.02;letter-spacing:-.01em;color:#103e31;text-transform:uppercase;margin-bottom:24px;">Come play</h2>
+        <div style="display:flex;flex-direction:column;gap:18px;margin-bottom:26px;">
+          <div style="display:flex;align-items:flex-start;gap:13px;"><span style="font-size:19px;">📍</span><div><div style="font-weight:700;color:#103e31;font-size:15.5px;">VivaProPadel Arena</div><div style="color:#52615a;font-size:15px;">NUML Gate 3, Islamabad</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:13px;"><span style="font-size:19px;">📞</span><div><div style="font-weight:700;color:#103e31;font-size:15.5px;">0302-4183333 · 0333-1114156</div><div style="color:#52615a;font-size:15px;">Reception &amp; bookings</div></div></div>
+          <div style="display:flex;align-items:flex-start;gap:13px;"><span style="font-size:19px;">🕑</span><div><div style="font-weight:700;color:#103e31;font-size:15.5px;">Open daily 07:00 – 23:00</div><div style="color:#52615a;font-size:15px;">Café until 22:00</div></div></div>
+        </div>
+        <a href="https://www.google.com/maps/place/NUML+Gate+3/data=!4m2!3m1!1s0x0:0xe739c4a44d348b0f?sa=X&ved=1t:2428&ictx=111" target="_blank" rel="noopener" style="aspect-ratio:16/9;border-radius:20px;background:repeating-linear-gradient(135deg,#dfe6e0,#dfe6e0 12px,#e8ede8 12px,#e8ede8 24px);display:grid;place-items:center;position:relative;overflow:hidden;text-decoration:none;cursor:pointer;">
+          <span style="position:absolute;width:46px;height:46px;border-radius:50%;background:#ff6a2b;box-shadow:0 0 0 8px rgba(255,106,43,.25);display:grid;place-items:center;color:#fff;font-size:20px;">📍</span>
+          <span style="position:absolute;bottom:12px;left:12px;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#103e31;font-weight:700;font-size:13.5px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.14);">Open in Google Maps →</span>
+        </a>
+      </div>
+      <div style="background:#f5f4ee;border:1px solid #ebeae2;border-radius:24px;padding:clamp(22px,3vw,32px);">
+        <h3 style="font-stretch:115%;font-weight:800;font-size:22px;color:#103e31;margin-bottom:20px;text-transform:uppercase;">Send us a message</h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <input placeholder="Your name" style="font-family:inherit;font-size:16px;padding:15px 18px;border-radius:14px;border:1px solid #dcdbd2;background:#fff;" />
+          <input placeholder="Email or phone" style="font-family:inherit;font-size:16px;padding:15px 18px;border-radius:14px;border:1px solid #dcdbd2;background:#fff;" />
+          <textarea placeholder="How can we help?" rows="4" style="font-family:inherit;font-size:16px;padding:15px 18px;border-radius:14px;border:1px solid #dcdbd2;background:#fff;resize:vertical;"></textarea>
+          <button style="border:none;cursor:pointer;font-family:inherit;background:#103e31;color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:14px;">Send message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer style="background:#0a2a21;color:#cfe0d6;padding:clamp(44px,6vw,64px) clamp(16px,4vw,40px) 30px;">
+  <div style="max-width:1180px;margin:0 auto;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:32px;margin-bottom:40px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+          <span style="width:34px;height:34px;border-radius:10px;background:#ff6a2b;display:grid;place-items:center;color:#fff;font-weight:800;font-stretch:125%;">V</span>
+          <span style="font-weight:800;font-stretch:125%;font-size:17px;letter-spacing:.04em;color:#fff;">VIVAPROPADEL</span>
+        </div>
+        <p style="font-size:14px;line-height:1.55;color:#8fa89c;max-width:240px;">Book. Play. Compete. Islamabad's premium padel club.</p>
+        <div style="margin-top:14px;font-size:14px;color:#cfe0d6;font-weight:600;">📞 0302-4183333 · 0333-1114156</div>
+        <div style="display:flex;gap:10px;margin-top:18px;">
+          <a href="#contact" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.07);display:grid;place-items:center;text-decoration:none;font-size:16px;">📷</a>
+          <a href="#contact" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.07);display:grid;place-items:center;text-decoration:none;font-size:16px;">💬</a>
+          <a href="#contact" style="width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.07);display:grid;place-items:center;text-decoration:none;font-size:16px;">▶</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:700;color:#fff;font-size:14px;letter-spacing:.05em;margin-bottom:16px;">EXPLORE</div>
+        <div style="display:flex;flex-direction:column;gap:11px;font-size:14.5px;">
+          <a href="#booking" style="text-decoration:none;color:#8fa89c;">Book a court</a>
+          <a href="#pricing" style="text-decoration:none;color:#8fa89c;">Pricing</a>
+          <a href="#tournaments" style="text-decoration:none;color:#8fa89c;">Tournaments</a>
+          <a href="#membership" style="text-decoration:none;color:#8fa89c;">Membership</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:700;color:#fff;font-size:14px;letter-spacing:.05em;margin-bottom:16px;">CLUB</div>
+        <div style="display:flex;flex-direction:column;gap:11px;font-size:14.5px;">
+          <a href="#courts" style="text-decoration:none;color:#8fa89c;">Our courts</a>
+          <a href="#contact" style="text-decoration:none;color:#8fa89c;">Coaching</a>
+          <a href="#contact" style="text-decoration:none;color:#8fa89c;">Contact</a>
+          <a href="#contact" style="text-decoration:none;color:#8fa89c;">Careers</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:700;color:#fff;font-size:14px;letter-spacing:.05em;margin-bottom:16px;">HOURS</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#8fa89c;">
+          <div style="display:flex;justify-content:space-between;gap:14px;"><span>Mon–Fri</span><span style="color:#cfe0d6;">07:00 – 23:00</span></div>
+          <div style="display:flex;justify-content:space-between;gap:14px;"><span>Saturday</span><span style="color:#cfe0d6;">08:00 – 23:00</span></div>
+          <div style="display:flex;justify-content:space-between;gap:14px;"><span>Sunday</span><span style="color:#cfe0d6;">08:00 – 22:00</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:13px;color:#7d958a;">
+      <span>© 2026 VivaProPadel. All rights reserved.</span>
+      <span>Privacy · Terms · Cancellation Policy</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ FLOATING MOBILE BOOK BUTTON ============ -->
+<sc-if value="{{ showFab }}" hint-placeholder-val="{{ true }}">
+  <button onClick="{{ onBookNow }}" style="position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:55;border:none;cursor:pointer;font-family:inherit;background:#ff6a2b;color:#fff;font-weight:700;font-size:16px;padding:15px 32px;border-radius:999px;box-shadow:0 12px 30px rgba(255,106,43,.45);display:flex;align-items:center;gap:10px;">
+    <span style="width:9px;height:9px;border-radius:50%;background:#fff;"></span>Book a Court
+  </button>
+</sc-if>
+
+<!-- ============ CHECKOUT SCREEN ============ -->
+<sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:100;background:#f5f4ee;overflow-y:auto;animation:vpp-rise .3s ease;">
+    <div style="position:sticky;top:0;background:rgba(245,244,238,.9);backdrop-filter:blur(12px);border-bottom:1px solid #e6e5dd;z-index:2;">
+      <div style="max-width:920px;margin:0 auto;padding:16px clamp(16px,4vw,32px);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <button onClick="{{ onBackToBooking }}" style="background:none;border:none;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:8px;color:#103e31;font-weight:600;font-size:15px;">← Back</button>
+        <div style="display:flex;align-items:center;gap:7px;color:#3a4a42;font-size:13px;font-weight:500;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure SSL checkout</div>
+      </div>
+    </div>
+    <div style="max-width:920px;margin:0 auto;padding:clamp(22px,4vw,40px) clamp(16px,4vw,32px) 80px;">
+      <h1 style="font-stretch:120%;font-weight:800;font-size:clamp(28px,5vw,42px);color:#103e31;text-transform:uppercase;margin-bottom:6px;">Checkout</h1>
+      <p style="color:#52615a;font-size:15.5px;margin-bottom:28px;">Review your booking and pay securely.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px;align-items:start;">
+        <!-- payment -->
+        <div style="order:2;background:#fff;border:1px solid #e6e5dd;border-radius:22px;padding:clamp(20px,3vw,28px);">
+          <div style="font-weight:700;font-size:17px;color:#103e31;margin-bottom:16px;">Payment method</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin-bottom:22px;">
+            <sc-for list="{{ payMethods }}" as="m" hint-placeholder-count="4">
+              <button onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.label }}</button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ isCard }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#52615a;margin-bottom:7px;">Cardholder name</label>
+                <input value="{{ cardName }}" onInput="{{ onCardName }}" placeholder="Alex Rivera" style="width:100%;font-family:inherit;font-size:16px;padding:14px 16px;border-radius:13px;border:1px solid #dcdbd2;background:#faf9f5;" />
+              </div>
+              <div>
+                <label style="display:block;font-size:13px;font-weight:600;color:#52615a;margin-bottom:7px;">Card number</label>
+                <div style="position:relative;">
+                  <input value="{{ cardNum }}" onInput="{{ onCardNum }}" inputmode="numeric" placeholder="4242 4242 4242 4242" style="width:100%;font-family:inherit;font-size:16px;padding:14px 16px;border-radius:13px;border:1px solid #dcdbd2;background:#faf9f5;letter-spacing:.04em;" />
+                  <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;">💳</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;">
+                <div style="flex:1;">
+                  <label style="display:block;font-size:13px;font-weight:600;color:#52615a;margin-bottom:7px;">Expiry</label>
+                  <input value="{{ exp }}" onInput="{{ onExp }}" inputmode="numeric" placeholder="MM / YY" style="width:100%;font-family:inherit;font-size:16px;padding:14px 16px;border-radius:13px;border:1px solid #dcdbd2;background:#faf9f5;" />
+                </div>
+                <div style="flex:1;">
+                  <label style="display:block;font-size:13px;font-weight:600;color:#52615a;margin-bottom:7px;">CVV</label>
+                  <input value="{{ cvv }}" onInput="{{ onCvv }}" inputmode="numeric" placeholder="123" style="width:100%;font-family:inherit;font-size:16px;padding:14px 16px;border-radius:13px;border:1px solid #dcdbd2;background:#faf9f5;" />
+                </div>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isWallet }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align:center;padding:26px 16px;background:#faf9f5;border:1px dashed #d4d3ca;border-radius:14px;color:#52615a;font-size:15px;line-height:1.5;">You'll confirm payment with <b style="color:#103e31;">{{ walletName }}</b> in the next step.<br><span style="font-size:13px;color:#8a948d;">(Demo placeholder)</span></div>
+          </sc-if>
+          <button onClick="{{ onPayNow }}" disabled="{{ payDisabled }}" style="{{ payBtnStyle }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            {{ payText }}
+          </button>
+          <div style="text-align:center;color:#8a948d;font-size:12.5px;margin-top:13px;line-height:1.5;">🔒 256-bit SSL encrypted. Your card details are never stored on our servers.</div>
+        </div>
+        <!-- summary -->
+        <div style="order:1;background:#103e31;color:#fff;border-radius:22px;padding:clamp(20px,3vw,28px);position:sticky;top:84px;">
+          <div style="font-weight:700;font-size:15px;letter-spacing:.04em;color:#9fb6a9;margin-bottom:18px;">BOOKING SUMMARY</div>
+          <div style="display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:18px;">
+            <span style="{{ sumDotStyle }}"></span>
+            <div style="line-height:1.25;"><div style="font-weight:700;font-size:17px;">{{ sumCourt }}</div><div style="font-size:13px;color:#9fb6a9;">{{ sumCourtSub }}</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:13px;font-size:15px;">
+            <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Date</span><span style="font-weight:600;">{{ sumDate }}</span></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Time</span><span style="font-weight:600;">{{ sumTime }}</span></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Duration</span><span style="font-weight:600;">{{ sumDur }}</span></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">{{ rateType }} rate</span><span style="font-weight:600;">{{ hourlyRate }}/hr</span></div>
+          </div>
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);">
+            <span style="font-size:15px;color:#9fb6a9;">Total due</span>
+            <span style="font-stretch:115%;font-weight:800;font-size:clamp(24px,5vw,32px);line-height:1;">{{ totalLabel }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ============ CONFIRMATION SCREEN ============ -->
+<sc-if value="{{ isConfirmed }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#0c3327,#0a2a21);color:#fff;overflow-y:auto;display:grid;place-items:center;padding:24px;animation:vpp-rise .35s ease;">
+    <div style="max-width:480px;width:100%;text-align:center;">
+      <div style="width:86px;height:86px;border-radius:50%;background:#3ac17a;display:grid;place-items:center;margin:0 auto 26px;animation:vpp-pop .5s ease;box-shadow:0 0 0 12px rgba(58,193,122,.18);">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0a2a21" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h1 style="font-stretch:120%;font-weight:800;font-size:clamp(32px,7vw,48px);line-height:1;text-transform:uppercase;margin-bottom:14px;">Booking<br>confirmed!</h1>
+      <p style="color:#cfe0d6;font-size:16.5px;line-height:1.55;margin-bottom:28px;">See you on court. A confirmation has been sent to your email and WhatsApp.</p>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:24px;text-align:left;margin-bottom:26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.12);">
+          <span style="color:#9fb6a9;font-size:14px;">Booking reference</span>
+          <span style="font-stretch:115%;font-weight:800;font-size:19px;letter-spacing:.06em;color:#ff8a55;">{{ bookingRef }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:15px;">
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Court</span><span style="font-weight:600;">{{ sumCourt }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Date</span><span style="font-weight:600;">{{ sumDate }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Time</span><span style="font-weight:600;">{{ sumTime }} · {{ sumDur }}</span></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:#9fb6a9;">Paid</span><span style="font-weight:700;color:#fff;">{{ totalLabel }}</span></div>
+        </div>
+      </div>
+      <button onClick="{{ onDone }}" style="border:none;cursor:pointer;font-family:inherit;width:100%;background:#ff6a2b;color:#fff;font-weight:700;font-size:17px;padding:16px;border-radius:14px;margin-bottom:12px;">Back to home</button>
+      <button onClick="{{ onBookAnother }}" style="cursor:pointer;font-family:inherit;width:100%;background:rgba(255,255,255,.08);color:#fff;font-weight:600;font-size:16px;padding:15px;border-radius:14px;border:1px solid rgba(255,255,255,.2);">Book another court</button>
+    </div>
+  </div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.GREEN='#103e31';
+    this.ORANGE='#ff6a2b';
+    this.HOURS=[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
+    this.COURTS=[
+      {id:'c1',name:'Court 1',sub:'Outdoor · Open Air',color:'#2b7fff',premium:false},
+      {id:'c2',name:'Court 2',sub:'Outdoor · Panoramic',color:'#8b5cf6',premium:false},
+      {id:'c3',name:'Court 3',sub:'Outdoor · Center',color:'#ff5a3c',premium:true},
+    ];
+    this.DURS=[{h:1,label:'1 hour'},{h:1.5,label:'1.5 hours'},{h:2,label:'2 hours'}];
+    this.state={
+      screen:'home', courtId:'c3', dateIdx:0, startSlot:18, duration:1.5,
+      payMethod:'card', cardName:'', cardNum:'', exp:'', cvv:'',
+      bookingRef:null, openFaq:0, email:'', subscribed:false, navOpen:false,
+    };
+  }
+  hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0);}
+  isBooked(courtId,dateIdx,hour){ return this.hash(courtId+'|'+dateIdx+'|'+hour)%100 < 28; }
+  isPeak(h){ return h>=17 && h<=20; }
+  pad(h){ return (h<10?'0':'')+h+':00'; }
+  rate(){ const peak=this.startSlot()!==null && this.isPeak(this.state.startSlot); const base=peak?3500:3000; const prem=this.court().premium?500:0; return base+prem; }
+  money(n){ return 'PKR '+Number(n).toLocaleString('en-US'); }
+  startSlot(){ return this.state.startSlot; }
+  court(){ return this.COURTS.find(c=>c.id===this.state.courtId); }
+  total(){ if(this.state.startSlot===null) return 0; return Math.round(this.rate()*this.state.duration); }
+  dates(){
+    const base=new Date(2026,5,11);
+    const dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return Array.from({length:7},(_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);return {idx:i,dow:i===0?'Today':dow[d.getDay()],day:d.getDate(),mon:mon[d.getMonth()]};});
+  }
+  dateLabel(){ const d=this.dates()[this.state.dateIdx]; return d.dow==='Today'?'Today':(d.dow+' '+d.day+' '+d.mon); }
+  timeLabel(){ if(this.state.startSlot===null) return '—'; const start=this.state.startSlot; const end=start+this.state.duration; const eh=Math.floor(end); const em=(end-eh)*60; return this.pad(start).slice(0,5)+' – '+(eh<10?'0':'')+eh+':'+(em===30?'30':'00'); }
+
+  componentDidMount(){
+    this._onScroll=()=>{ const fab=this.state.screen==='home' && window.scrollY>520 && window.scrollY < (document.body.scrollHeight-window.innerHeight-700); if(fab!==this._fab){ this._fab=fab; this.forceUpdate(); } };
+    window.addEventListener('scroll',this._onScroll,{passive:true});
+  }
+  componentWillUnmount(){ window.removeEventListener('scroll',this._onScroll); }
+  scrollTo(id){ const el=document.getElementById(id); if(el){ const y=el.getBoundingClientRect().top+window.scrollY-70; window.scrollTo({top:y,behavior:'smooth'}); } }
+
+  renderVals(){
+    const st=this.state;
+    const courtChip=(c)=>{const sel=c.id===st.courtId;return `display:flex;align-items:center;gap:11px;padding:13px 16px;border-radius:15px;border:2px solid ${sel?this.GREEN:'#e6e5dd'};background:${sel?'#fff':'#fbfbf8'};box-shadow:${sel?'0 8px 20px -8px rgba(16,62,49,.4)':'none'};cursor:pointer;font-family:inherit;flex-shrink:0;transition:all .15s;`;};
+    const courts=this.COURTS.map(c=>({...c,onClick:()=>this.setState({courtId:c.id}),chipStyle:courtChip(c),dotStyle:`width:13px;height:13px;border-radius:50%;background:${c.color};flex-shrink:0;box-shadow:0 0 0 3px ${c.color}28;`}));
+
+    const dateChip=(d)=>{const sel=d.idx===st.dateIdx;return `display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;padding:11px 10px;border-radius:14px;border:2px solid ${sel?this.ORANGE:'#e6e5dd'};background:${sel?this.ORANGE:'#fbfbf8'};color:${sel?'#fff':'#3a4a42'};cursor:pointer;font-family:inherit;flex-shrink:0;transition:all .15s;`;};
+    const dates=this.dates().map(d=>({...d,onClick:()=>this.setState({dateIdx:d.idx}),style:dateChip(d)}));
+
+    const slots=this.HOURS.map(h=>{
+      const booked=this.isBooked(st.courtId,st.dateIdx,h);
+      const peak=this.isPeak(h);
+      const inRange=st.startSlot!==null && h>=st.startSlot && h<st.startSlot+Math.ceil(st.duration);
+      const isStart=h===st.startSlot;
+      let style;
+      if(booked){ style=`display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 6px;border-radius:13px;border:1.5px solid #ebeae2;background:#eceae3;color:#b3bdb6;cursor:not-allowed;font-family:inherit;text-decoration:line-through;`; }
+      else if(inRange){ style=`display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 6px;border-radius:13px;border:2px solid ${this.ORANGE};background:${this.ORANGE};color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 8px 18px -8px rgba(255,106,43,.6);transition:all .12s;`; }
+      else { style=`display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 6px;border-radius:13px;border:1.5px solid #d7dcd6;background:#fff;color:#103e31;cursor:pointer;font-family:inherit;transition:all .12s;`; }
+      const tag = booked?'Booked':(peak?'Peak':'Off-peak');
+      let tagStyle;
+      if(booked) tagStyle='font-size:10px;font-weight:600;color:#b3bdb6;';
+      else if(inRange) tagStyle='font-size:10px;font-weight:600;color:rgba(255,255,255,.85);';
+      else tagStyle=`font-size:10px;font-weight:600;color:${peak?'#c2622f':'#5a9e74'};`;
+      return {hour:h,label:this.pad(h).slice(0,5),booked,peak,tag,style,tagStyle,onClick:booked?(()=>{}):(()=>this.setState({startSlot:h}))};
+    });
+
+    const durStyle=(d)=>{const sel=d.h===st.duration;return `flex:1 1 90px;padding:14px 12px;border-radius:14px;border:2px solid ${sel?this.GREEN:'#e6e5dd'};background:${sel?this.GREEN:'#fbfbf8'};color:${sel?'#fff':'#103e31'};font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;transition:all .15s;`;};
+    const durations=this.DURS.map(d=>({...d,onClick:()=>this.setState({duration:d.h}),style:durStyle(d)}));
+
+    const hasSel=st.startSlot!==null;
+    const peak=hasSel&&this.isPeak(st.startSlot);
+    const court=this.court();
+
+    // price cards
+    const priceBase='position:relative;border-radius:22px;padding:30px 26px;';
+    const priceCards=[
+      {window:'07:00 – 17:00 · weekdays',title:'Off-Peak',price:'PKR 3,000',note:'Best value daytime rate',perks:['All 3 courts','Floodlit play','Up to 2-hour slots'],
+       cardStyle:priceBase+'background:#fff;border:1px solid #e6e5dd;color:#103e31;',labelStyle:'font-size:13px;font-weight:600;color:#6a7a72;letter-spacing:.02em;',titleStyle:'font-stretch:115%;font-weight:800;font-size:24px;color:#103e31;margin-top:4px;text-transform:uppercase;'},
+      {window:'17:00 – 21:00 · weekdays',title:'Peak',price:'PKR 3,500',note:'Prime evening hours',badge:'POPULAR',perks:['All 3 courts','Floodlit night play','Priority lighting'],
+       cardStyle:priceBase+'background:#103e31;border:1px solid #103e31;color:#fff;box-shadow:0 22px 50px -24px rgba(16,62,49,.7);',labelStyle:'font-size:13px;font-weight:600;color:#9fb6a9;letter-spacing:.02em;',titleStyle:'font-stretch:115%;font-weight:800;font-size:24px;color:#fff;margin-top:4px;text-transform:uppercase;'},
+      {window:'Center & premium courts',title:'Premium Court',price:'+PKR 500',note:'Surcharge per hour',perks:['Center show court','Spectator seating','Match-day feel'],
+       cardStyle:priceBase+'background:#fff;border:1px solid #e6e5dd;color:#103e31;',labelStyle:'font-size:13px;font-weight:600;color:#6a7a72;letter-spacing:.02em;',titleStyle:'font-stretch:115%;font-weight:800;font-size:24px;color:#103e31;margin-top:4px;text-transform:uppercase;'},
+    ];
+
+    // facilities
+    const facilities=[
+      {icon:'💡',title:'Pro lighting',sub:'LED floodlit'},
+      {icon:'🎾',title:'Racket rental',sub:'Pro gear on site'},
+      {icon:'🔒',title:'Lockers',sub:'& showers'},
+      {icon:'☕',title:'Café & lounge',sub:'Open to 22:00'},
+      {icon:'🅿️',title:'Free parking',sub:'120 spaces'},
+      {icon:'🏪',title:'Pro shop',sub:'Gear & apparel'},
+    ];
+
+    // tournaments
+    const lvlChip=(c)=>`font-size:12px;font-weight:700;letter-spacing:.04em;padding:6px 12px;border-radius:8px;background:${c}22;color:${c};`;
+    const tournaments=[
+      {name:'Summer Open',date:'JUN 21',level:'OPEN',desc:'Mixed doubles knockout. All levels welcome, prizes for top 4.',fee:'PKR 3,000',levelStyle:lvlChip('#3ac17a')},
+      {name:'Pro Night Slam',date:'JUL 05',level:'ADVANCED',desc:'Floodlit evening bracket for advanced & pro players.',fee:'PKR 4,500',levelStyle:lvlChip('#ff6a2b')},
+      {name:'Juniors Cup',date:'JUL 19',level:'U16',desc:'Academy showcase for our rising junior talent.',fee:'PKR 1,500',levelStyle:lvlChip('#8b5cf6')},
+    ];
+    const rankStyle=(i)=>{const bg=i===0?'#ff6a2b':i===1?'#cfe0d6':i===2?'#9fb6a9':'rgba(255,255,255,.12)';const col=i<2?(i===0?'#fff':'#0a2a21'):(i===2?'#0a2a21':'#cfe0d6');return `width:34px;height:34px;flex-shrink:0;border-radius:10px;background:${bg};color:${col};font-stretch:115%;font-weight:800;font-size:15px;display:grid;place-items:center;`;};
+    const leaders=[
+      {rank:'1',name:'M. Costa',pts:'2,480'},{rank:'2',name:'L. Navarro',pts:'2,310'},
+      {rank:'3',name:'S. Okafor',pts:'2,180'},{rank:'4',name:'J. Bauer',pts:'2,040'},
+    ].map((l,i)=>({...l,rankStyle:rankStyle(i)}));
+
+    // membership plans
+    const planBase='position:relative;border-radius:22px;padding:30px 26px;display:flex;flex-direction:column;';
+    const plans=[
+      {name:'Casual',price:'PKR 0',tagline:'Pay as you play',perks:['Standard court rates','Online booking','Equipment rental'],cta:'Start booking',
+       cardStyle:planBase+'background:#f5f4ee;border:1px solid #e6e5dd;color:#103e31;',nameStyle:'font-stretch:115%;font-weight:800;font-size:20px;text-transform:uppercase;color:#103e31;',btnStyle:'margin-top:auto;border:2px solid #103e31;background:#fff;color:#103e31;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;padding:13px;border-radius:13px;'},
+      {name:'Player',price:'PKR 4,000',tagline:'For regulars',badge:'BEST VALUE',perks:['15% off all court bookings','Book 14 days ahead','2 free guest passes / mo','Priority tournament entry'],cta:'Join now',
+       cardStyle:planBase+'background:#103e31;border:1px solid #103e31;color:#fff;box-shadow:0 26px 56px -26px rgba(16,62,49,.8);',nameStyle:'font-stretch:115%;font-weight:800;font-size:20px;text-transform:uppercase;color:#fff;',btnStyle:'margin-top:auto;border:none;background:#ff6a2b;color:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;padding:13px;border-radius:13px;'},
+      {name:'Pro',price:'PKR 9,000',tagline:'Unlimited play',perks:['30% off all bookings','4 free coaching credits','Book 30 days ahead','Free guest passes','Member lounge access'],cta:'Go Pro',
+       cardStyle:planBase+'background:#f5f4ee;border:1px solid #e6e5dd;color:#103e31;',nameStyle:'font-stretch:115%;font-weight:800;font-size:20px;text-transform:uppercase;color:#103e31;',btnStyle:'margin-top:auto;border:2px solid #103e31;background:#fff;color:#103e31;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;padding:13px;border-radius:13px;'},
+    ];
+
+    // gallery
+    const galBase='border-radius:18px;background:repeating-linear-gradient(135deg,#dfe6e0,#dfe6e0 12px,#e8ede8 12px,#e8ede8 24px);display:grid;place-items:center;color:#7d8b82;font-family:monospace;font-size:12px;text-align:center;padding:12px;';
+    const gallery=[
+      {label:'rally action',style:galBase+'grid-column:span 2;aspect-ratio:2/1;'},
+      {label:'glass court',style:galBase+'aspect-ratio:1/1;'},
+      {label:'night play',style:galBase+'aspect-ratio:1/1;'},
+      {label:'café lounge',style:galBase+'aspect-ratio:1/1;'},
+      {label:'tournament',style:galBase+'aspect-ratio:1/1;'},
+      {label:'aerial courts',style:galBase+'grid-column:span 2;aspect-ratio:2/1;'},
+    ];
+
+    // reviews
+    const reviews=[
+      {quote:'Booking takes ten seconds and the courts are spotless. Best padel club in the city, hands down.',name:'Marta C.',role:'Player member · 2 yrs',initials:'MC'},
+      {quote:'The coaching took my game to another level. Floodlit outdoor courts at night are unreal.',name:'Diego R.',role:'Pro member',initials:'DR'},
+      {quote:'Love the tournaments and the leaderboard. Real community vibe, super welcoming for beginners too.',name:'Aisha O.',role:'Casual player',initials:'AO'},
+    ];
+
+    // faq
+    const FAQ=[
+      {q:'How do I book a court?',a:'Pick your court, date, time slot and duration in the booking panel, then pay securely online. You\'ll get instant confirmation by email and WhatsApp.'},
+      {q:'What is your cancellation policy?',a:'Free cancellation up to 12 hours before your slot for a full refund. Within 12 hours, bookings are non-refundable but can be rescheduled once.'},
+      {q:'Do you provide rackets and balls?',a:'Yes — pro rackets (PKR 600), ball tubes (PKR 400) and grips (PKR 300) are available at reception. Members get one free racket rental per month.'},
+      {q:'Is there a dress code?',a:'Non-marking court shoes are required on all courts. Athletic wear is recommended. We sell essentials in the pro shop if you forget anything.'},
+      {q:'Can beginners play?',a:'Absolutely. We run beginner clinics and a junior academy, and our skill-rating system matches you with players at your level.'},
+    ];
+    const faqs=FAQ.map((f,i)=>{
+      const open=st.openFaq===i;
+      return {...f,onClick:()=>this.setState({openFaq:open?-1:i}),
+        iconStyle:`font-size:24px;font-weight:400;color:#ff6a2b;flex-shrink:0;transition:transform .2s;transform:rotate(${open?45:0}deg);`,
+        bodyStyle:`overflow:hidden;transition:max-height .28s ease,opacity .2s;max-height:${open?220:0}px;opacity:${open?1:0};`};
+    });
+
+    // payment methods
+    const pmStyle=(id)=>{const sel=st.payMethod===id;return `padding:13px 8px;border-radius:13px;border:2px solid ${sel?this.GREEN:'#e6e5dd'};background:${sel?'#fff':'#faf9f5'};box-shadow:${sel?'0 6px 16px -8px rgba(16,62,49,.4)':'none'};color:#103e31;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;transition:all .15s;`;};
+    const PM=[{id:'card',label:'💳 Card'},{id:'apple',label:' Apple Pay'},{id:'google',label:'G Pay'},{id:'bizum',label:'Bizum'}];
+    const payMethods=PM.map(m=>({...m,onClick:()=>this.setState({payMethod:m.id}),style:pmStyle(m.id)}));
+    const walletNames={apple:'Apple Pay',google:'Google Pay',bizum:'Bizum'};
+
+    // pay validation
+    const digits=st.cardNum.replace(/\D/g,'');
+    const cardOk = st.payMethod!=='card' || (st.cardName.trim().length>1 && digits.length>=15 && st.exp.length>=4 && st.cvv.length>=3);
+    const payBtnBase='width:100%;margin-top:22px;border:none;font-family:inherit;font-weight:700;font-size:17px;padding:16px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .15s;';
+    const payBtnStyle = cardOk
+      ? payBtnBase+`background:#ff6a2b;color:#fff;cursor:pointer;box-shadow:0 12px 26px -10px rgba(255,106,43,.6);`
+      : payBtnBase+`background:#e6e5dd;color:#a7b0a9;cursor:not-allowed;`;
+
+    const confirmBase='width:100%;border:none;font-family:inherit;font-weight:700;font-size:17px;padding:16px;border-radius:14px;transition:all .15s;';
+    const confirmStyle = hasSel
+      ? confirmBase+'background:#ff6a2b;color:#fff;cursor:pointer;box-shadow:0 12px 26px -10px rgba(255,106,43,.6);'
+      : confirmBase+'background:rgba(255,255,255,.12);color:#7e978b;cursor:not-allowed;';
+
+    return {
+      availableNow:2,
+      onHome:(e)=>{e&&e.preventDefault&&e.preventDefault();this.setState({screen:'home'});window.scrollTo({top:0,behavior:'smooth'});},
+      onBookNow:()=>{ if(this.state.screen!=='home'){this.setState({screen:'home'});} setTimeout(()=>this.scrollTo('booking'),60); },
+      onTournaments:()=>this.scrollTo('tournaments'),
+      navOpen:st.navOpen,
+      onToggleNav:()=>this.setState({navOpen:!this.state.navOpen}),
+      onCloseNav:()=>this.setState({navOpen:false}),
+      navOverlayStyle:`position:fixed;inset:0;z-index:90;background:rgba(8,20,15,.5);backdrop-filter:blur(2px);transition:opacity .28s;opacity:${st.navOpen?1:0};pointer-events:${st.navOpen?'auto':'none'};`,
+      navDrawerStyle:`position:fixed;top:0;right:0;z-index:91;height:100%;width:min(330px,82vw);background:#0c3327;color:#fff;padding:24px 24px 28px;display:flex;flex-direction:column;box-shadow:-20px 0 60px -20px rgba(0,0,0,.55);transform:translateX(${st.navOpen?'0%':'110%'});transition:transform .3s cubic-bezier(.4,0,.2,1);`,
+      navLinks:[
+        {label:'Courts',t:'courts'},{label:'Pricing',t:'pricing'},{label:'Tournaments',t:'tournaments'},
+        {label:'Membership',t:'membership'},{label:'Gallery',t:'gallery'},{label:'Contact',t:'contact'},
+      ].map(n=>({label:n.label,onClick:()=>{this.setState({navOpen:false,screen:'home'});setTimeout(()=>this.scrollTo(n.t),80);}})),
+      courts, dates, slots, durations, facilities, priceCards, tournaments, leaders, plans, gallery, reviews, faqs, payMethods,
+      // summary
+      sumCourt:court.name, sumCourtSub:court.sub, sumDate:this.dateLabel(),
+      sumTime:hasSel?this.timeLabel():'Select a slot',
+      sumDur:this.DURS.find(d=>d.h===st.duration).label,
+      rateType:peak?'Peak':'Off-peak', hourlyRate:this.money(this.rate()),
+      isPremium:court.premium, totalLabel:hasSel?this.money(this.total()):'—',
+      sumDotStyle:`width:15px;height:15px;border-radius:50%;background:${court.color};flex-shrink:0;box-shadow:0 0 0 4px ${court.color}33;`,
+      // confirm
+      confirmStyle, confirmDisabled:!hasSel, confirmText:hasSel?'Confirm & Pay':'Select a time slot',
+      onConfirm:()=>{ if(hasSel){ this.setState({screen:'checkout'}); window.scrollTo({top:0}); } },
+      // screens
+      isHome:st.screen==='home', isCheckout:st.screen==='checkout', isConfirmed:st.screen==='confirmed',
+      showFab: st.screen==='home' && !!this._fab,
+      onBackToBooking:()=>{ this.setState({screen:'home'}); setTimeout(()=>this.scrollTo('booking'),60); },
+      // payment
+      isCard:st.payMethod==='card', isWallet:st.payMethod!=='card', walletName:walletNames[st.payMethod]||'your wallet',
+      cardName:st.cardName, cardNum:st.cardNum, exp:st.exp, cvv:st.cvv,
+      onCardName:(e)=>this.setState({cardName:e.target.value}),
+      onCardNum:(e)=>{const d=e.target.value.replace(/\D/g,'').slice(0,16);const g=d.replace(/(.{4})/g,'$1 ').trim();this.setState({cardNum:g});},
+      onExp:(e)=>{let d=e.target.value.replace(/\D/g,'').slice(0,4);if(d.length>=3)d=d.slice(0,2)+' / '+d.slice(2);this.setState({exp:d});},
+      onCvv:(e)=>this.setState({cvv:e.target.value.replace(/\D/g,'').slice(0,4)}),
+      payDisabled:!cardOk, payBtnStyle, payText:'Pay '+(hasSel?this.money(this.total()):'now'),
+      onPayNow:()=>{ if(!cardOk) return; const ref='VPP-'+Math.random().toString(36).slice(2,7).toUpperCase(); this.setState({screen:'confirmed',bookingRef:ref}); window.scrollTo({top:0}); this.submitBooking(ref); },
+      bookingRef:st.bookingRef,
+      onDone:()=>{ this.setState({screen:'home',cardName:'',cardNum:'',exp:'',cvv:''}); window.scrollTo({top:0,behavior:'smooth'}); },
+      onBookAnother:()=>{ this.setState({screen:'home',cardName:'',cardNum:'',exp:'',cvv:''}); setTimeout(()=>this.scrollTo('booking'),60); },
+      // newsletter
+      subscribed:st.subscribed, notSubscribed:!st.subscribed, email:st.email,
+      onEmail:(e)=>this.setState({email:e.target.value}),
+      onSubscribe:()=>this.setState({subscribed:true}),
+    };
+  }
+
+  // Sends the booking to the Flask backend if it's running; silently no-ops in the static preview.
+  submitBooking(ref){
+    const st=this.state; const court=this.court();
+    try{
+      fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({reference:ref,court:court.name,court_id:st.courtId,date_index:st.dateIdx,start_hour:st.startSlot,duration:st.duration,total:this.total(),method:st.payMethod})}).catch(()=>{});
+    }catch(e){}
+  }
+}
+</script>
+</body>
+</html>

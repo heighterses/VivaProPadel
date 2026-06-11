@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# SQLite database
+*.db
+
+# OS
+.DS_Store
+Thumbs.db
